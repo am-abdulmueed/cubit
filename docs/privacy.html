@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cubit · Privacy policy</title>
+<meta name="description" content="What Cubit stores, what it sends, how ads and UMP consent work, and how to have data deleted.">
+<meta name="theme-color" content="#0E1B3D">
+<link rel="icon" href="img/favicon.png">
+<link rel="canonical" href="https://am-abdulmueed.github.io/cubit/privacy.html">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0E1B3D;
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-strong: rgba(255, 255, 255, 0.08);
+    --border: rgba(201, 209, 232, 0.18);
+    --text: #E8ECF8;
+    --muted-text: #C9D1E8;
+    --muted: #8E9AC0;
+    --accent: #FF6FA5;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: clamp(15.5px, 1vw + 12px, 17px)/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+
+  main {
+    width: 100%;
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: clamp(1.75rem, 5vw, 3.25rem) clamp(1rem, 4vw, 1.5rem) clamp(2.5rem, 6vw, 4rem);
+  }
+
+  h1 {
+    font-size: clamp(1.65rem, 4vw, 2.15rem);
+    line-height: 1.2;
+    margin: 0 0 .35rem;
+    letter-spacing: -0.015em;
+  }
+
+  h2 {
+    font-size: clamp(1.12rem, 2.3vw, 1.3rem);
+    line-height: 1.3;
+    margin: clamp(1.75rem, 4vw, 2.35rem) 0 .55rem;
+  }
+
+  p, li {
+    color: var(--muted-text);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  a:hover {
+    text-decoration: none;
+  }
+
+  code {
+    background: var(--surface-strong);
+    padding: .15rem .4rem;
+    border-radius: 5px;
+    font-size: .9em;
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: clamp(.88rem, 1.8vw, .95rem);
+  }
+
+  ul {
+    padding-left: clamp(1rem, 3vw, 1.35rem);
+    margin: .5rem 0 1rem;
+  }
+
+  li + li {
+    margin-top: .35rem;
+  }
+
+  .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1rem 0 1.35rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .92rem;
+    min-width: 34rem;
+  }
+
+  th, td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: .65rem .75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th:last-child, td:last-child {
+    border-right: none;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  th {
+    background: var(--surface-strong);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  td {
+    color: var(--muted-text);
+  }
+
+  /* Choti mobile screens (< 600px) par table ko clean stacked cards mein badal deta hai */
+  @media (max-width: 599px) {
+    .table-wrap {
+      border: none;
+      background: transparent;
+      overflow-x: visible;
+    }
+
+    table, thead, tbody, th, td, tr {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    tr {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .5rem .85rem;
+      margin-bottom: .85rem;
+    }
+
+    tr:last-child {
+      margin-bottom: 0;
+    }
+
+    td {
+      border: none;
+      border-bottom: 1px solid rgba(201, 209, 232, 0.1);
+      padding: .5rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: .15rem;
+    }
+
+    td:last-child {
+      border-bottom: none;
+    }
+
+    td::before {
+      content: attr(data-label);
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy policy</h1>
+<p class="muted">Cubit for Android, all versions and stores (Google Play, F-Droid, GitHub), and the tester signup on this website. Last updated 24 December 2026.</p>
+
+<p>Cubit is a puzzle game made by one person, Abdul Mueed. It has no accounts with emails or passwords, and no separate third-party analytics SDKs beyond what ad networks or optional leaderboard features involve. This page lists everything the app stores, sends, and shares for ads.</p>
+
+<h2>Who is responsible</h2>
+<p>Abdul Mueed, Dera Ghazi Khan (DGKhan), Pakistan. Email: <a href="mailto:am.abdulmueed1@gmail.com">am.abdulmueed1@gmail.com</a>.</p>
+
+<h2>On your phone</h2>
+<p>Your progress, settings, saved levels and badges are stored only on your device. They leave it only if you export a backup yourself.</p>
+
+<h2>Ads and UMP consent message</h2>
+<p>Cubit shows ads to support the game. Where required (such as in the EEA, UK and supported regions), Cubit uses Google's User Messaging Platform (<strong>UMP</strong>) consent message so you can choose your ad consent and privacy preferences, and change them later in the app settings.</p>
+<p>Ads may be served or mediated through third-party ad networks and integrated partners. Depending on your consent, region, device settings and ad format, these networks may receive identifiers (such as your Google Advertising ID), device details, IP-derived approximate location and ad interaction data to show ads, prevent fraud, measure performance and—where permitted—personalize ads.</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Ad / Partner</th>
+        <th scope="col">Role in Cubit</th>
+        <th scope="col">Typical Data / Purpose</th>
+        <th scope="col">Privacy Policy</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td data-label="Ad / Partner"><strong>Google (AdMob / UMP)</strong></td>
+        <td data-label="Role in Cubit">Ad serving, mediation &amp; UMP consent message</td>
+        <td data-label="Typical Data / Purpose">Advertising ID, device/app info, IP-based region, ad events, consent choices</td>
+        <td data-label="Privacy Policy"><a href="https://policies.google.com/privacy">Google Privacy</a></td>
+      </tr>
+      <tr>
+        <td data-label="Ad / Partner"><strong>Unity</strong></td>
+        <td data-label="Role in Cubit">Ad network / mediation partner</td>
+        <td data-label="Typical Data / Purpose">Advertising ID, device info, IP-based location, ad delivery &amp; measurement</td>
+        <td data-label="Privacy Policy"><a href="https://unity.com/legal/privacy-policy">Unity Privacy</a></td>
+      </tr>
+      <tr>
+        <td data-label="Ad / Partner"><strong>Facebook / Meta</strong></td>
+        <td data-label="Role in Cubit">Ad network / mediation partner</td>
+        <td data-label="Typical Data / Purpose">Advertising ID, device &amp; SDK signals, ad impressions/clicks &amp; anti-fraud</td>
+        <td data-label="Privacy Policy"><a href="https://www.facebook.com/privacy/policy/">Meta Privacy</a></td>
+      </tr>
+      <tr>
+        <td data-label="Ad / Partner"><strong>Pangle</strong></td>
+        <td data-label="Role in Cubit">Ad network / mediation partner</td>
+        <td data-label="Typical Data / Purpose">Advertising ID, device &amp; network info, ad delivery, billing &amp; fraud prevention</td>
+        <td data-label="Privacy Policy"><a href="https://www.pangleglobal.com/privacy">Pangle Privacy</a></td>
+      </tr>
+      <tr>
+        <td data-label="Ad / Partner"><strong>Other integrated ad partners</strong></td>
+        <td data-label="Role in Cubit">Additional mediated or demand partners (if active)</td>
+        <td data-label="Typical Data / Purpose">Standard ad delivery, frequency capping, measurement &amp; security signals</td>
+        <td data-label="Privacy Policy">See each partner's site</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Global rankings (optional, off until you turn them on)</h2>
+<p>Nothing at all is sent to our server unless you turn on global rankings in the app. If you do, the app sends this to the Cubit leaderboard server (<code>cubit-lb-api.abdulmueed.me</code>):</p>
+<ul>
+  <li>A random token created on your device, which the server stores only as a hash. It identifies your install and isn't linked to your name, email, phone number or Google account.</li>
+  <li>The display name you choose, your XP, level and run counts.</li>
+  <li>For each ranked run: the score, level, mode, time, arrows cleared, mistakes, powerups used and your taps. The taps are needed to check the run and let other players watch it back.</li>
+  <li>If you use the social features: a bio if you write one, the friend codes you add, quick messages and challenges you send (at most 50 kept per player, until cleared), clubs you create or join, cubes you publish, your likes and ratings, and reports you make about other players or cubes.</li>
+</ul>
+<p>Your display name, scores, runs, bio and published cubes are public to other players. The server also sees your IP address while handling each request, as every web server does; it's used only in memory for rate limiting and isn't stored with your profile.</p>
+<p>This data is used to run the leaderboards and social features, to check runs for cheating and handle reports, and for simple counts on the developer's admin page (such as new players and new cubes per day). It is never sold, shared with anyone, used for ads or used to build a profile of you.</p>
+<p>The server also keeps anonymous totals for each day: how many players played, how many runs were started and won on each level, in each mode and on each app version, at which hour, and how many players came back a given number of days after signing up. These are counts only. They hold no token, name or run and can't be traced back to a player. From version 1.12, the app sends its version number when a ranked run starts, only so the run can be counted in these totals; it isn't stored with your profile.</p>
+
+<h2>Crash reports</h2>
+<p>If Cubit crashes, the next time it starts it sends a crash report to the same server: the app version, the Android version, the phone's make and model, and the error with its stack trace. It contains no token, friend code or name, so it isn't linked to you or your profile. It is sent only while global rankings are on, and you can switch it off under <b>Send crash reports</b> in the settings. The server keeps the 200 most recently seen crashes, and a crash is deleted once it's fixed.</p>
+
+<h2 id="testers">Google Play testers (website)</h2>
+<p>If you sign up on this website to test Cubit on Google Play, the email address you enter is sent to the same server and stored with the time you signed up. Nothing else is stored with it. I use it only to add you to Cubit's closed test in the Google Play Console and to email you the link to join. That email comes from am.abdulmueed1@gmail.com; if you signed up and it never arrived, look in your spam folder. Google then processes it under <a href="https://policies.google.com/privacy">Google's privacy policy</a> as part of the test. The legal basis is your consent (Art. 6(1)(a) GDPR): email <a href="mailto:am.abdulmueed1@gmail.com">am.abdulmueed1@gmail.com</a> at any time to be taken off the list. The addresses are deleted once the closed test is over.</p>
+
+<h2>Other connections</h2>
+<ul>
+  <li><b>Update check</b>: once a day the app asks the place it was installed from whether there is a newer version. The GitHub version asks GitHub, the F-Droid version asks f-droid.org, and the Google Play version asks the Play Store app on your phone, through Google's in-app update library. The request carries no token, name or other data from the app; GitHub and F-Droid see your IP address, as any website does. You can switch it off in the app under You, About. Before version 1.12 only the GitHub version did this.</li>
+  <li><b>Links</b> you tap (the website, source code, share links) open in your browser and are covered by those sites' own policies.</li>
+</ul>
+
+<h2>Permissions</h2>
+<ul>
+  <li><b>Internet:</b> for ads, UMP consent/ad requests, and the optional rankings and crash reports above.</li>
+  <li><b>Notifications</b> and <b>run at startup:</b> for the optional streak reminder, scheduled on your device.</li>
+  <li><b>Vibrate:</b> for haptic feedback.</li>
+</ul>
+
+<h2>Keeping and deleting your data</h2>
+<p>Turning rankings off stops the app sending anything to the leaderboard server. Server data is kept while your profile is in use. For that the server notes the day (not the time) your app last contacted it. A profile that never finished a ranked run may be deleted after 30 days, and any profile that hasn't been used for a year may be deleted too, with everything linked to it. To have your server profile and everything linked to it deleted, email <a href="mailto:am.abdulmueed1@gmail.com">am.abdulmueed1@gmail.com</a> with your friend code (shown in the app under Ranks → Friends). It is deleted within 30 days. You can also reset your Advertising ID in your Android device settings. Details: <a href="delete.html">Delete your Cubit data</a>. Uninstalling the app deletes everything stored on your phone.</p>
+
+<h2>Your rights</h2>
+<p>Under the GDPR you can ask what data is stored about you, have it corrected or deleted, restrict or object to its use, and get a copy of it. Write to <a href="mailto:am.abdulmueed1@gmail.com">am.abdulmueed1@gmail.com</a>. The legal basis is your consent (turning rankings on or UMP ad consent, Art. 6(1)(a) GDPR) and running the features you asked for (Art. 6(1)(b)). You can also complain to a data protection authority, for example your local EEA authority or the Landesbeauftragte für den Datenschutz Niedersachsen.</p>
+
+<h2>Children</h2>
+<p>Cubit is suitable for all ages and doesn't knowingly collect personal information from children. Display names and bios are checked against a word filter and can be reported.</p>
+
+<h2>Changes and contact</h2>
+<p>Changes to this policy are published on this page and in the app's source history. Questions: <a href="mailto:am.abdulmueed1@gmail.com">am.abdulmueed1@gmail.com</a>. The source code for the app and the server is public at <a href="https://github.com/am-abdulmueed/cubit">github.com/am-abdulmueed/cubit</a>.</p>
+<p class="muted"><a href="./">Back to Cubit</a></p>
+</main>
+</body>
+</html>

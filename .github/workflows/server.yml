@@ -1,0 +1,98 @@
+name: Server CI and deploy
+
+# Runs the Go tests/build for every server change. On main, the same workflow
+# uploads the built leaderboard to the Pelican server, restarts it and checks
+# https://cubit-lb-api.taymaerz.de/healthz.
+#
+# Target secret on the protected `pelican` environment:
+#   PELICAN_TOKEN  a Pelican Client API key with file write/update/delete and
+#                  power permissions, plus backup create/read/delete, for server
+#                  ca71183a. Backup storage should be S3/off-host if you rely on
+#                  the deploy snapshot for disaster recovery.
+#
+# The deploy job waits for a maintainer review before environment secrets are
+# made available. A legacy repository-level PELICAN_TOKEN still exists; move
+# the value to the environment, delete the repository copy, and rotate the key.
+# Until then the environment is an approval gate, not a secret boundary.
+#
+# Optional repository variables:
+#   PELICAN_URL          default https://panel.taymaerz.de
+#   PELICAN_SERVER       default ca71183a (the short server id)
+#   CUBIT_HEALTH_URL     default https://cubit-lb-api.taymaerz.de/healthz
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. Pull requests and other branches each have a group of their own, so their runs can't hold up a
+# deploy of main or take its place in the queue.
+concurrency:
+  group: cubit-server-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+          check-latest: true # the newest patch release, not the one the runner image came with
+          cache-dependency-path: server/go.mod
+
+      - name: Test, vet and build
+        working-directory: server
+        run: |
+          go test ./...
+          go test -race ./...
+          go vet ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
+
+      # A warning, not a gate: a new advisory in the standard library must not hold back a fix that is ready to ship.
+      - name: Known vulnerabilities
+        continue-on-error: true
+        working-directory: server
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # The Pelican token is only available to this reviewed environment. A
+    # workflow on a branch (or a PR) cannot use it without maintainer approval.
+    environment: pelican
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+          check-latest: true # the newest patch release, not the one the runner image came with
+          cache: false # build from the source alone, not from what the test job's tools left in the cache
+
+      - name: Build leaderboard
+        working-directory: server
+        env:
+          CUBIT_BUILD: ${{ github.sha }}
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
+            -ldflags="-s -w -X main.buildID=$CUBIT_BUILD" -o cubit-leaderboard .
+          echo "CUBIT_ADMIN_SHA256=$(sha256sum admin.html | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Deploy to Pelican
+        working-directory: server
+        env:
+          PELICAN_TOKEN: ${{ secrets.PELICAN_TOKEN }}
+          PELICAN_URL: ${{ vars.PELICAN_URL || 'https://panel.taymaerz.de' }}
+          PELICAN_SERVER: ${{ vars.PELICAN_SERVER || 'ca71183a' }}
+          PELICAN_BINARY_PATH: cubit-leaderboard
+          PELICAN_REMOTE_PATH: cubit-leaderboard
+          CUBIT_HEALTH_URL: ${{ vars.CUBIT_HEALTH_URL || 'https://cubit-lb-api.taymaerz.de/healthz' }}
+          CUBIT_BUILD: ${{ github.sha }}
+          CUBIT_BACKUP: "required"
+          CUBIT_BACKUP_KEEP: "7"
+        run: go run ./cmd/pelican-deploy

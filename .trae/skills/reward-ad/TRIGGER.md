@@ -1,0 +1,4 @@
+Use the `android-admob-legacy-rewarded-ads` skill to implement Step 5 (Rewarded Ads) in our pure programmatic classic Android Views (Kotlin) app and coordinate it with our existing App Open, Interstitial, and Banner managers:
+1. Create `RewardedAdManager` with main-thread loading, strict single-slot preload lock, 1-hour cache expiry check, `OnUserEarnedRewardListener` reward verification, non-blocking `FullScreenContentCallback` cleanup, and `BuildConfig.DEBUG`-only toasts (`RW: LOAD`, `RW: SHOW`, `RW: CLOSE`, `RW: FAIL`).
+2. Preload the rewarded ad on the main thread after `AdMobInitializer` completes using test ID `ca-app-pub-3940256099942544/5224354917` in debug builds.
+3. Wire Rewarded Ads into our programmatic Store (+10 coins) and Game-Over / Time-Expired dialog (Continue game / +2 min), ensuring `AppOpenAdManager` and `InterstitialAdManager` never overlap or fire back-to-back with Rewarded Ads, then verify with `./gradlew assembleDebug`.

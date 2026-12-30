@@ -1,0 +1,4 @@
+Use the `android-admob-legacy-banner-ads` skill to implement Step 2 (Standard 320x50 dp Banner Ads) in our pure programmatic classic Android Views (Kotlin) app:
+1. Create `ProgrammaticBannerManager` using `AdSize.BANNER` (320 x 50 dp), pre-reserving 50 dp height so the gameplay board does not jump on ad load, and skipping display if screen/container width is less than 320 dp.
+2. Place the banner container programmatically at the very bottom of the game screen below the gameplay board, and keep it hidden/absent on the home screen.
+3. Call `attachAndLoad(...)` on the main thread after `AdMobInitializer` completes (using test ID `ca-app-pub-3940256099942544/6300978111` in debug builds), show debug-only toasts (`BN: LOAD`, `BN: FAIL`, `BN: OPEN`, `BN: CLOSE`) when `BuildConfig.DEBUG` is true, wire `onPause()` / `onResume()` / `destroy()`, and verify with `./gradlew assembleDebug`.

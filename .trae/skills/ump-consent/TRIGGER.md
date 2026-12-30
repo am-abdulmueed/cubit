@@ -1,0 +1,4 @@
+Use the `android-ump-consent-sdk` skill to integrate Google UMP SDK (`4.0.0`) into our pure programmatic classic Android Views (Kotlin) app:
+1. Add `implementation("com.google.android.ump:user-messaging-platform:4.0.0")` to `app/build.gradle.kts`.
+2. Create `ConsentManager` with `requestConsentInfoUpdate()`, `loadAndShowConsentFormIfRequired()`, `canRequestAds`, `isPrivacyOptionsRequired`, `showPrivacyOptionsForm()`, debug-only `ConsentDebugSettings` / `reset()` helpers, and `BuildConfig.DEBUG`-only toasts (`UMP: OK`, `UMP: ERR`, `UMP: DONE`).
+3. Gate `AdMobInitializer` and ad loading on `consentManager.canRequestAds` using a single-run guard so ads are never requested before consent is checked or duplicated across callbacks, add a programmatic privacy options button that is visible only when `isPrivacyOptionsRequired` is true, and verify with `./gradlew assembleDebug`.

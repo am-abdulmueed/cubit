@@ -1,0 +1,4 @@
+Use the `android-admob-legacy-interstitial-ads` skill to implement Step 3 (Interstitial Ads) in our pure programmatic classic Android Views (Kotlin) app:
+1. Create `InterstitialAdManager` with main-thread loading, strict single-slot preload lock, 1-hour cache expiry check, 1-ad-per-3-games frequency counter, non-blocking `FullScreenContentCallback` cleanup, and `BuildConfig.DEBUG`-only toasts (`IN: LOAD`, `IN: SHOW`, `IN: CLOSE`, `IN: FAIL`).
+2. Preload the interstitial ad on the main thread after `AdMobInitializer` completes, using test ID `ca-app-pub-3940256099942544/1033173712` in debug builds.
+3. Hook `onGameCompletedAndMaybeShow(...)` into natural game-end transitions (such as Retry / Next Level / Home) so gameplay transitions never hang even if an ad is unavailable or fails, then verify with `./gradlew assembleDebug`.

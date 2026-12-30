@@ -1,0 +1,4 @@
+Use the `android-admob-legacy-app-open-ads` skill to implement Step 4 (App Open Ads) in our pure programmatic classic Android Views (Kotlin) app:
+1. Ensure `androidx.lifecycle:lifecycle-process` is configured in Gradle and register/update our `Application` subclass in `AndroidManifest.xml` with `ActivityLifecycleCallbacks` and `ProcessLifecycleOwner` (`DefaultLifecycleObserver`).
+2. Create `AppOpenAdManager` with main-thread loading, strict single-slot preload lock, 4-hour expiration check, mutual full-screen ad guard (so it never overlaps with Interstitial ads), and `BuildConfig.DEBUG`-only toasts (`OP: LOAD`, `OP: SHOW`, `OP: CLOSE`, `OP: FAIL`).
+3. Preload the App Open ad on the main thread after `AdMobInitializer` completes using test ID `ca-app-pub-3940256099942544/9257395921` in debug builds, and verify with `./gradlew assembleDebug`.

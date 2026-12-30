@@ -1,0 +1,44 @@
+# Runs the tests and builds a debug APK for every pull request, attached to the run as an artifact.
+# No secrets are used, so this is safe for pull requests from forks.
+
+name: Pull request build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Web player builds the same cubes as the app
+        run: node tools/webcore-test.mjs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and build debug APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testGithubDebugUnitTest testFdroidDebugUnitTest testPlayDebugUnitTest assembleGithubDebug assembleFdroidDebug assemblePlayDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cubit-debug-pr${{ github.event.pull_request.number }}
+          path: |
+            app/build/outputs/apk/github/debug/*.apk
+            app/build/outputs/apk/fdroid/debug/*.apk
+            app/build/outputs/apk/play/debug/*.apk
+          retention-days: 14

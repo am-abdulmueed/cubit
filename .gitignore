@@ -1,0 +1,45 @@
+# build output
+build/
+.gradle/
+*.apk
+!docs/**/*.apk
+
+# machine-specific and secrets
+local.properties
+keystore.properties
+key.properties
+*.jks
+*.keystore
+
+# leaderboard server runtime files
+server/cubit-leaderboard
+server/cubit-db*.json*
+server/admin.token
+server/stats.token
+server/backups/
+
+# editors
+.idea/
+*.iml
+.DS_Store
+.claude/
+
+# local-only notes and store submission material
+submission/
+
+ads/
+diff/
+.trae-html-share-packages/
+# .kotlin/
+# nexgama/
+cubit/
+!app/src/main/java/com/cubit/
+!app/src/main/java/com/cubit/game/Journey.kt
+!app/src/test/java/com/cubit/
+!app/src/test/java/com/cubit/game/JourneyTest.kt
+!app/src/github/java/com/cubit/
+!app/src/github/java/com/cubit/game/StoreUpdates.kt
+!app/src/fdroid/java/com/cubit/
+!app/src/fdroid/java/com/cubit/game/StoreUpdates.kt
+!app/src/play/java/com/cubit/
+!app/src/play/java/com/cubit/game/StoreUpdates.kt
