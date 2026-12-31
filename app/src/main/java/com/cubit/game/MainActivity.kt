@@ -2682,7 +2682,6 @@ class MainActivity : Activity(), GameView.Listener {
         col.add(label(tr("Cubit")), Gap.SECTION)
         val cubit = board(col)
         boardLine(cubit, Glyph.SHARE, tr("Send feedback"), tr("A bug, an idea or a question")) { feedbackPage() }
-        if (BuildConfig.DONATE) boardLine(cubit, Glyph.FLAME, tr("Support Cubit"), tr("Free with no ads. A coffee helps")) { supportPage() }
 
         // Always visible, even with every section folded.
         val footerText = android.text.SpannableStringBuilder().apply {
@@ -3066,17 +3065,15 @@ class MainActivity : Activity(), GameView.Listener {
             boardLine(links, null, tr("Cubit on F-Droid")) { openUrl("https://f-droid.org/en/packages/me.abdulmueed.cubit/") }
         if (BuildConfig.FLAVOR == "clone")
             about.add(detail(tr("This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.", BuildConfig.APPLICATION_ID), 6), Gap.ITEM)
-        // Google Play doesn't allow links to outside payments (tips included), so the Play build leaves this out.
-        if (BuildConfig.DONATE) boardLine(links, null, tr("Support Cubit")) { supportPage() }
         // Debug builds only: Google's in-app Ad Inspector, for checking mediation, bidding and adapter state.
         // if (BuildConfig.DEBUG) about.add(secondary("Ad Inspector", glyph = Glyph.MORE) {
         //     MobileAds.openAdInspector(this@MainActivity) { }
         // }, 10)
     }
 
-    // ---------- feedback and support ----------
+    // ---------- feedback ----------
 
-    /** The board's news (a poll, what the Support page says) for [use]: what was fetched last at once, if anything, and
+    /** The board's news (a poll) for [use]: what was fetched last at once, if anything, and
      *  again if a fresh copy differs. With global rankings off nothing is fetched. */
     private fun withNews(use: (org.json.JSONObject) -> Unit) {
         val old = prefs.news
@@ -3086,44 +3083,6 @@ class MainActivity : Activity(), GameView.Listener {
             prefs.newsDay = utcDay()
             if (s != old) { prefs.news = s; use(org.json.JSONObject(s)) }
         }
-    }
-
-    private fun supportPage() = openPage(tr("Support Cubit")) { c ->
-        c.add(body(tr("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running."), th.muted), 6)
-        val cost = column(); c.add(cost)
-        val links = row()
-        links.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl(KOFI) }, 0, 0, WRAP_CONTENT, 1f)
-        links.add(secondary(tr("Sponsors"), glyph = Glyph.BADGE) { openUrl("https://github.com/sponsors/taynotfound") }, 0, 0, WRAP_CONTENT, 1f)
-            .let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
-        c.add(links, Gap.BLOCK)
-        if (!prefs.koFiOff) { val stop = column(); c.add(stop, Gap.ITEM); koFiStops(stop) }
-        val names = column(); c.add(names)
-        withNews { n ->
-            cost.removeAllViews(); names.removeAllViews()
-            costLine(n)?.let { cost.add(body(it), Gap.ITEM) }
-            val who = n.optJSONObject("support")?.optJSONArray("supporters")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
-            if (who.isNotEmpty()) {
-                names.add(label(tr("Supporters")), Gap.SECTION)
-                names.add(body(who.joinToString(" · ")), Gap.ITEM)
-                names.add(detail(tr("They chipped in and agreed to be named. Thank you!"), 3), Gap.ITEM)
-            }
-        }
-    }
-
-    /** What the server costs and how many coffees that is, once the admin page has both. */
-    private fun costLine(news: org.json.JSONObject?): String? {
-        val s = news?.optJSONObject("support") ?: return null
-        val cost = s.optString("cost"); val n = s.optInt("coffees")
-        return if (cost.isEmpty() || n < 2) null else tr("The server costs {0} a month. {1} coffees cover it.", cost, n)
-    }
-
-    /** "I've chipped in" and "Don't ask again" in [box]. Both end the asks; the box then says so. */
-    private fun koFiStops(box: LinearLayout) {
-        fun stop(says: String) { prefs.koFiOff = true; box.removeAllViews(); box.add(body(says, th.accent)) }
-        val r = plates()
-        r.addView(plate(tr("I've chipped in"), false) { stop(tr("Thank you! You keep Cubit running.")) })
-        r.addView(plate(tr("Don't ask again"), false) { stop(tr("OK, no more asks. It stays under You → Support Cubit.")) })
-        box.add(r)
     }
 
     /** The message being written, kept while the page is redrawn or left. */
@@ -3214,18 +3173,12 @@ class MainActivity : Activity(), GameView.Listener {
     private fun askBox(won: Boolean, level: Int?, proud: String? = null): View? {
         if (tutorial || lesson != null) return null
         val today = utcDay()
-        val ask = Asks.pick(prefs.askState, AskRound(won, prefs.solved, proud != null, level, prefs.postOnline, BuildConfig.DONATE), today, Random.nextFloat()) ?: return null
+        val ask = Asks.pick(prefs.askState, AskRound(won, prefs.solved, proud != null, level, prefs.postOnline, false), today, Random.nextFloat()) ?: return null
         prefs.asked(ask, today, level)
         val box = column().apply { background = rect(th.bg, stroke = th.hairline); setPadding(dp(14), dp(12), dp(14), dp(14)) }
         fun choices(vararg names: String, pick: (Int) -> Unit) = plates().also { r -> names.forEachIndexed { i, n -> r.addView(plate(n, false) { pick(i + 1) }) } }
         when (ask) {
-            Ask.KOFI -> {
-                box.add(label(proud ?: tr("{0} wins!", prefs.solved), th.accent))
-                box.add(tv(tr("Cubit is free with no ads. If you're enjoying it, a coffee keeps the server running."), 15f, Fonts.body).apply { setLineSpacing(0f, 1.3f) }, 6)
-                costLine(prefs.news?.let { runCatching { org.json.JSONObject(it) }.getOrNull() })?.let { box.add(detail(it, 3), 6) }
-                box.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl(KOFI) }, Gap.ITEM)
-                val stop = column(); box.add(stop, 8); koFiStops(stop)
-            }
+            Ask.KOFI -> return null
             Ask.MOOD -> {
                 box.add(label(tr("How's Cubit so far?"), th.accent))
                 box.add(choices(tr("Love it"), tr("It's OK"), tr("Not for me")) { m ->
@@ -3361,10 +3314,6 @@ class MainActivity : Activity(), GameView.Listener {
         }
         pollBox(c)
         c.add(primary(tr("Got it")) { closeSheet() }, 22)
-        // The nudge: one line and a small button, at the very end, after everything new.
-        if (!BuildConfig.DONATE || prefs.koFiOff) return
-        c.add(body(tr("Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running."), th.muted), 22)
-        c.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl(KOFI) }, 10)
     }
 
     /** **Bold** in changelog lines, as real bold. */
@@ -4961,7 +4910,6 @@ class MainActivity : Activity(), GameView.Listener {
 
 /** Where the invitation to the Google Play test comes from; spam filters like to catch it. */
 private const val TESTER_MAIL = "am.abdulmueed1@gmail.com"
-private const val KOFI = "https://ko-fi.com/taygotkofi"
 /** startActivityForResult codes for the backup file pickers. */
 private const val REQ_SAVE_BACKUP = 41
 private const val REQ_OPEN_BACKUP = 42
