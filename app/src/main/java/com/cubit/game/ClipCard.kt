@@ -75,7 +75,7 @@ class ClipCardPainter(private val card: ClipCard, private val th: Theme, private
     /** The run's sheet over the end of the clip, [ms] after it arrives. */
     fun sheet(c: Canvas, ms: Long) {
         c.drawColor(Color.argb((150 * (ms / 300f).coerceIn(0f, 1f)).toInt(), 0, 0, 0))
-        val tall = 210f + card.rows.size * 68f + if (card.perfect != null) 52f else 0f
+        val tall = 210f + card.rows.size * 68f + (if (card.perfect != null) 52f else 0f) + 100f
         val rise = (ms / 320f).coerceIn(0f, 1f)
         val top = height - tall - 24f + (1 - rise) * (1 - rise) * (tall + 24f)
         val left = 24f; val right = width - 24f
@@ -96,7 +96,10 @@ class ClipCardPainter(private val card: ClipCard, private val th: Theme, private
             value.forEachIndexed { i, ch -> tile(c, end - (value.length - i) * 35f + 5f, y, ch, ms - startOf(row) - i * 70L, th.tile, th.text) }
             y += 68f
         }
-        card.perfect?.let { text(c, it.caps(), x, y + 30f, 28f, th.accent, Fonts.label, end - x) }
+        card.perfect?.let { text(c, it.caps(), x, y + 30f, 28f, th.accent, Fonts.label, end - x); y += 52f }
+        val mid = width / 2f
+        text(c, "Can you beat this?", mid, y + 48f, 38f, th.text, Fonts.display, end - x, Paint.Align.CENTER)
+        text(c, Links.WEB.removePrefix("https://"), mid, y + 82f, 24f, th.accent, Fonts.label, end - x, Paint.Align.CENTER)
     }
 
     companion object {

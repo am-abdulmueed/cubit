@@ -96,7 +96,7 @@ enum class Season { NONE, NEW_YEAR, APRIL;
 }
 
 /** The loading screen's little show, one of three: a train passing, a cube being tiled, an arrow going round in circles. */
-class LoaderView(ctx: Context, private val ink: Int, private val accent: Int, private val quiet: Int, private val scene: Int = (0..2).random()) : View(ctx) {
+class LoaderView(ctx: Context, private val ink: Int, private val accent: Int, private val quiet: Int, private val scene: Int = (0..5).random()) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
     private val started = SystemClock.uptimeMillis()
@@ -104,8 +104,41 @@ class LoaderView(ctx: Context, private val ink: Int, private val accent: Int, pr
 
     override fun onDraw(c: Canvas) {
         val t = (SystemClock.uptimeMillis() - started) / 1000f
-        when (scene) { 0 -> train(c, t); 1 -> tiles(c, t); else -> circles(c, t) }
+        when (scene) { 0 -> train(c, t); 1 -> tiles(c, t); 2 -> circles(c, t); 3 -> bounce(c, t); 4 -> rocket(c, t); else -> orbit(c, t) }
         postInvalidateOnAnimation()
+    }
+
+    /** Three little cubes taking turns to hop. */
+    private fun bounce(c: Canvas, t: Float) {
+        val s = height / 5f
+        p.style = Paint.Style.FILL
+        for (i in 0 until 3) {
+            val hop = kotlin.math.abs(kotlin.math.sin(t * 4f - i * 0.7f)) * height * 0.4f
+            val x = width / 2f + (i - 1) * s * 1.8f; val y = height * 0.8f - hop
+            p.color = if (i == 0) PINK else if (i == 1) accent else ink
+            c.drawRoundRect(x - s / 2, y - s, x + s / 2, y, s * 0.2f, s * 0.2f, p)
+        }
+    }
+
+    /** An arrow flying like a rocket, leaving a trail. */
+    private fun rocket(c: Canvas, t: Float) {
+        val u = height / 8f
+        val x = (t * width * 0.6f) % (width + u * 10f) - u * 2f; val y = height / 2f + kotlin.math.sin(t * 6f) * u
+        p.style = Paint.Style.FILL
+        for (i in 1..7) { p.color = withAlpha(accent, 220 - i * 28); c.drawCircle(x - i * u * 1.1f, y + kotlin.math.sin(t * 6f - i * 0.5f) * u, u * (0.7f - i * 0.07f), p) }
+        p.color = PINK
+        path.reset(); path.moveTo(x + u * 2f, y); path.lineTo(x - u, y - u * 1.4f); path.lineTo(x - u * 0.3f, y); path.lineTo(x - u, y + u * 1.4f); path.close()
+        c.drawPath(path, p)
+    }
+
+    /** Six dots, one for each side of the cube, going round. */
+    private fun orbit(c: Canvas, t: Float) {
+        p.style = Paint.Style.FILL
+        for (i in 0 until 6) {
+            val a = t * 3f + i * 1.047f
+            p.color = if (i == 0) PINK else if (i % 2 == 0) accent else ink
+            c.drawCircle(width / 2f + kotlin.math.cos(a) * height * 0.34f, height / 2f + kotlin.math.sin(a) * height * 0.34f, height * (0.05f + 0.01f * i), p)
+        }
     }
 
     private fun train(c: Canvas, t: Float) {

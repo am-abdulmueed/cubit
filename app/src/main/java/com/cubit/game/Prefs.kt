@@ -242,6 +242,10 @@ class Prefs(ctx: Context) {
     /** The mode Clean switches back to. */
     val lastMode: Difficulty get() = Difficulty.entries.getOrElse(sp.getInt("lastMode", Difficulty.NORMAL.ordinal)) { Difficulty.NORMAL }
     var themeIndex: Int get() = sp.getInt("theme", 0).coerceIn(THEMES.indices); set(v) = sp.edit().putInt("theme", v).apply()
+    /** Designs bought in the shop, by name, and the one in use of each kind. The free ones need no buying. */
+    var designs: Set<String> get() = sp.getStringSet("designs", emptySet())!!.toSet(); set(v) = sp.edit().putStringSet("designs", v).apply()
+    fun design(kind: Int): Design = Design.entries.firstOrNull { it.kind == kind && it.name == sp.getString("design_$kind", null) } ?: Design.entries.first { it.kind == kind }
+    fun use(d: Design) = sp.edit().putString("design_${d.kind}", d.name).apply()
     var arrowColor: Int get() = sp.getInt("arrowColor", 0).coerceIn(ARROW_COLORS.indices); set(v) = sp.edit().putInt("arrowColor", v).apply()
     var tintSides: Boolean get() = sp.getBoolean("tint", false); set(v) = sp.edit().putBoolean("tint", v).apply()
     var sideMarkers: Boolean get() = sp.getBoolean("markers", false); set(v) = sp.edit().putBoolean("markers", v).apply()
@@ -302,6 +306,7 @@ class Prefs(ctx: Context) {
         return true
     }
     /** Music loudness, 0 to 100. */
+    var musicTrack: Int get() = sp.getInt("musicTrack", 0); set(v) = sp.edit().putInt("musicTrack", v).apply()
     var musicVolume: Int get() = sp.getInt("musicVol", 100); set(v) = sp.edit().putInt("musicVol", v.coerceIn(0, 100)).apply()
     /** Opt-in public profile page, tied to the friend code. */
     var publicProfile: Boolean get() = sp.getBoolean("public", false); set(v) = sp.edit().putBoolean("public", v).apply()

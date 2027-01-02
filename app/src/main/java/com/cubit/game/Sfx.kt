@@ -81,8 +81,10 @@ object Music {
 
     fun init(c: Context) { ctx = c.applicationContext }
 
-    fun menu() = play(R.raw.music_menu, 0.22f)
-    fun game() = play(R.raw.music_play, 0.18f)
+    fun menu() = if (track == 0) play(R.raw.music_menu, 0.22f) else game()
+    /** What plays during a level: 0 is Cubit's own loop, then "Paths of Glass" and "Path of the Silent Arrow". */
+    var track = 0
+    fun game() = when (track) { 1 -> play(R.raw.music_glass, 0.3f); 2 -> play(R.raw.music_arrow, 0.3f); else -> play(R.raw.music_play, 0.18f) }
 
     private var next: android.media.MediaPlayer? = null
     private var vol = 1f

@@ -68,6 +68,11 @@ class GameView(ctx: Context) : View(ctx) {
     var lite = false
     /** Makes the bursts bigger and fuller, for the shared video. */
     var fxScale = 1f
+    /** A bought burst skin's colour, or 0 for the usual ones. */
+    var burstTint = 0
+    var boardStyle = 0
+    var arrowStyle = 0
+    var popStyle = 0
 
     // ---- character (You → Fun). All of it is looks: the rules and what a ranked run records never change. ----
 
@@ -713,7 +718,7 @@ class GameView(ctx: Context) : View(ctx) {
             val ang = rnd.nextFloat() * 6.2832f
             val sp = (120f + rnd.nextFloat() * 380f) * power * dp / 2.5f
             particles.add(Particle(x, y, cos(ang) * sp, sin(ang) * sp, 0f, 0.45f + rnd.nextFloat() * 0.45f,
-                if (rnd.nextFloat() < 0.3f) Color.WHITE else color, (2f + rnd.nextFloat() * 3f) * dp * fxScale, false, 0f))
+                if (rnd.nextFloat() < 0.3f) Color.WHITE else if (burstTint != 0) burstTint else color, (2f + rnd.nextFloat() * 3f) * dp * fxScale, false, 0f))
         }
     }
 
@@ -741,7 +746,7 @@ class GameView(ctx: Context) : View(ctx) {
                 canvas.save(); canvas.translate(p.x, p.y); canvas.rotate(p.spin * 57f)
                 canvas.drawRect(-p.size / 2, -p.size / 4 * (1.2f + sin(p.spin * 2f)), p.size / 2, p.size / 4 * (1.2f + sin(p.spin * 2f)), fill)
                 canvas.restore()
-            } else canvas.drawCircle(p.x, p.y, p.size * (0.4f + 0.6f * fade), fill)
+            } else Design.pop(canvas, fill, popStyle, p.x, p.y, p.size * (0.4f + 0.6f * fade))
         }
     }
 
@@ -756,6 +761,36 @@ class GameView(ctx: Context) : View(ctx) {
         }
         canvas.save(); canvas.scale(1f, 0.22f, cx, cy)
         canvas.drawCircle(cx, cy, r, shadowPaint)
+        canvas.restore()
+    }
+
+    /** A bought board pattern, laid over side [f] and turning with it. Leaves [shape] as it was. */
+    private fun drawBoardStyle(canvas: Canvas, f: Int) {
+        val a = f / 2; val u = (a + 1) % 3; val v = (a + 2) % 3
+        val s = if (f % 2 == 0) 1f else -1f
+        val c = FloatArray(3)
+        fun at(cu: Float, cv: Float): Pair<Float, Float> {
+            c[a] = s * half[a]; c[u] = cu * half[u]; c[v] = cv * half[v]
+            project(c[0], c[1], c[2]); return tmp[0] to tmp[1]
+        }
+        val tint = Design.entries.first { it.kind == 0 && it.style == boardStyle }.color
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(tint, 70); style = Paint.Style.STROKE; strokeWidth = focal / camDist * if (boardStyle == 2) 0.09f else 0.012f }
+        fun line(a0: Float, b0: Float, a1: Float, b1: Float) { val p = at(a0, b0); val q = at(a1, b1); canvas.drawLine(p.first, p.second, q.first, q.second, pen) }
+        canvas.save(); canvas.clipPath(shape)
+        for (i in -2..2) {
+            val k = i / 3f
+            if (boardStyle == 2) line(k * 2 - 1f, -1f, k * 2 + 1f, 1f) else { line(k, -1f, k, 1f); line(-1f, k, 1f, k) }
+        }
+        if (boardStyle == 3) {
+            pen.style = Paint.Style.FILL; pen.color = withAlpha(tint, 45)
+            val square = Path()
+            for (i in 0 until 36) if ((i / 6 + i % 6) % 2 == 0) {
+                val x = i % 6 / 3f - 1f; val y = i / 6 / 3f - 1f
+                square.reset()
+                listOf(at(x, y), at(x + 1 / 3f, y), at(x + 1 / 3f, y + 1 / 3f), at(x, y + 1 / 3f)).forEachIndexed { n, (px, py) -> if (n == 0) square.moveTo(px, py) else square.lineTo(px, py) }
+                canvas.drawPath(square, pen)
+            }
+        }
         canvas.restore()
     }
 
@@ -779,6 +814,7 @@ class GameView(ctx: Context) : View(ctx) {
         val lamp = litFace
         if (lamp >= 0 && f != lamp) fill.color = mix(fill.color, Color.BLACK, 0.62f)
         canvas.drawPath(shape, fill)
+        if (boardStyle != 0) drawBoardStyle(canvas, f)
         edge.strokeWidth = focal / camDist * 0.022f
         edge.color = withAlpha(Color.WHITE, (40 + 110 * light).toInt())
         canvas.drawPath(shape, edge)
@@ -958,6 +994,8 @@ class GameView(ctx: Context) : View(ctx) {
     }
 
     private fun drawSnake(canvas: Canvas, tr: Track, t0: Float, t1: Float, w: Float, color: Int, lift: Float = baseLift, shadow: Boolean = true, head: Boolean = true) {
+        // Arrow finishes: the same line drawn wider underneath. [shadow] is off for that pass, so it happens once.
+        if (arrowStyle != 0 && shadow) drawSnake(canvas, tr, t0, t1, w * if (arrowStyle == 1) 2.3f else 1.6f, if (arrowStyle == 1) withAlpha(color, 70) else Color.WHITE, lift, false, head)
         val hw = w / 2f
         if (shadow && !lite) {
             shape.reset(); shape.fillType = Path.FillType.WINDING

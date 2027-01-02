@@ -159,7 +159,7 @@ class MainActivity : Activity(), GameView.Listener {
         CrashReports.sendPending(this, prefs)
         Sfx.init(this); Sfx.enabled = prefs.sound
         Haptics.init(this); Haptics.enabled = prefs.haptics
-        Music.init(this); Music.enabled = prefs.music; Music.level = prefs.musicVolume / 100f; Music.menu()
+        Music.init(this); Music.enabled = prefs.music; Music.level = prefs.musicVolume / 100f; Music.track = prefs.musicTrack; Music.menu()
         banner = ProgrammaticBannerManager(this, AdIds.FIXED_BANNER, BuildConfig.DEBUG)
         interstitial = InterstitialAdManager(this, AdIds.INTERSTITIAL, BuildConfig.DEBUG)
         rewarded = RewardedAdManager(this, AdIds.REWARDED, BuildConfig.DEBUG)
@@ -1638,11 +1638,13 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** The shop and the inventory it fills: the wallet with the daily check-in, then one row per tool. */
-    private fun openStore(inventory: Boolean = false) {
+    private fun openStore(inventory: Boolean = false, keepPlace: Boolean = false) {
+        // Rebuilt after a design is picked: come back to the same spot, not the top.
+        val place = if (keepPlace) ((root.findViewWithTag<View>("sheet") as? FrameLayout)?.getChildAt(0) as? ScrollView)?.scrollY ?: 0 else 0
         closeSheet()
         val scrim = FrameLayout(this).apply { tag = "sheet"; setBackgroundColor(withAlpha(Color.BLACK, 150)); isClickable = true; setOnClickListener { closeSheet() } }
         val c = column().apply { background = rect(th.panel, 10); setPadding(dp(22), dp(24), dp(22), dp(22)); isClickable = true }
-        scrim.addView(ScrollView(this).apply { addView(c) }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.BOTTOM).apply { setMargins(side(), dp(40), side(), dp(12)) })
+        scrim.addView(ScrollView(this).apply { addView(c); if (place > 0) post { scrollTo(0, place) } }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.BOTTOM).apply { setMargins(side(), dp(40), side(), dp(12)) })
         root.addView(scrim, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         c.add(display(if (inventory) "Inventory" else "Power-up store", 30f))
         // Coins on their own line with the check-in below: side by side, the weighted coin column is squeezed to
@@ -1683,7 +1685,64 @@ class MainActivity : Activity(), GameView.Listener {
             }
             c.add(body("Bomb is an extra Free Roam tool: it fires the next bomb arrow that can leave, chain reaction and all. Ranked bomb arrows keep their normal rules.", th.muted), 18)
         }
+        designCards(c) { openStore(inventory, keepPlace = true) }
         c.add(secondary("Close", glyph = Glyph.CLOSE) { closeSheet() }, 16)
+    }
+
+    /** The designs as cards (preview, what it is, price), in the shop and under Settings, Look. */
+    private fun designCards(into: LinearLayout, redraw: () -> Unit) {
+        Design.KINDS.forEachIndexed { kind, heading ->
+            into.add(display(heading, 22f), 18)
+            Design.entries.filter { it.kind == kind }.forEach { d ->
+                val owned = d.price == 0 || d.name in prefs.designs
+                val using = prefs.design(kind) == d
+                // The same card as a power-up's (powerupCard), with a live preview where the icon sits.
+                fun pick() {
+                    if (!owned) {
+                        if (prefs.coins < d.price) { toast("Not enough coins"); return }
+                        prefs.coins -= d.price; prefs.designs = prefs.designs + d.name
+                    }
+                    prefs.use(d); redraw()
+                }
+                val card = row().apply { background = rect(th.tile, 14, if (using) th.accent else th.hairline); setPadding(dp(12), dp(12), dp(12), dp(12)) }
+                val preview = DesignPreview(this, d, th.face, th.text).apply { background = rect(th.bg, 14); clipToOutline = true }
+                card.add(preview, 0, dp(60), dp(60))
+                val info = column().apply { setPadding(dp(12), 0, dp(10), 0) }
+                info.add(title(d.title))
+                info.add(tv(d.about, 13f, Fonts.body, th.muted).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setLineSpacing(0f, 1.25f) }, 3)
+                info.add(label(if (using) "IN USE" else if (owned) "OWNED" else "NOT OWNED"), 4)
+                card.add(info, 0, 0, WRAP_CONTENT, 1f)
+                val chip = if (!owned) priceChip(d.price) { pick() } else tv(if (using) "✓" else "USE", 17f, Fonts.display, th.accent).apply {
+                    gravity = Gravity.CENTER; minimumHeight = dp(44); minimumWidth = dp(78)
+                    background = rect(withAlpha(th.accent, 28), 22, withAlpha(th.accent, 110))
+                    pressable { pick() }
+                }
+                card.add(chip, 0, WRAP_CONTENT)
+                into.add(card, 8)
+            }
+        }
+    }
+
+    private var clipSpeed = 1
+    private var clipSound = true
+
+    /** Asks how the video should be made, then makes it. */
+    private fun shareClip(s: LevelSpec, mv: List<LongArray>, full: Boolean, card: ClipCard, line: String, text: String, cams: List<FloatArray>? = null) {
+        if (clipBusy || mv.isEmpty()) return
+        pauseReplay?.invoke()
+        closeSheet()
+        val scrim = FrameLayout(this).apply { tag = "sheet"; setBackgroundColor(withAlpha(Color.BLACK, 150)); isClickable = true; setOnClickListener { closeSheet() } }
+        val c = column().apply { background = rect(th.panel, 10); setPadding(dp(22), dp(24), dp(22), dp(22)); isClickable = true }
+        scrim.addView(c, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), dp(40), side(), dp(12)) })
+        root.addView(scrim, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        fun draw() {
+            c.removeAllViews()
+            c.add(display("Share video", 28f))
+            c.add(segmented(listOf("1× speed", "2× speed"), clipSpeed - 1) { clipSpeed = it + 1; draw() }, 14)
+            c.add(segmented(listOf("Sound on", "Sound off"), if (clipSound) 0 else 1) { clipSound = it == 0; draw() }, 10)
+            c.add(secondary("Make video", glyph = Glyph.SHARE) { closeSheet(); makeClip(s, mv, full, card, line, text, cams) }, 16)
+        }
+        draw()
     }
 
     /** Short one-liners for the store cards. The full blurb on Powerup is a whole sentence, which wrapped the rows
@@ -2941,6 +3000,7 @@ class MainActivity : Activity(), GameView.Listener {
             ar.addView(sw, LinearLayout.LayoutParams(0, dp(48), 1f).apply { if (i > 0) marginStart = dp(6) })
         }
         look.add(ar, 10)
+        designCards(look) { refresh() }
 
         val thick = flap(2, 18f).apply { setInstant("%02d".format(prefs.thickness)) }
         val weightRow = row(); weightRow.add(label(tr("Arrow weight")), 0, 0, WRAP_CONTENT, 1f); weightRow.add(thick, 0, WRAP_CONTENT)
@@ -3063,6 +3123,9 @@ class MainActivity : Activity(), GameView.Listener {
     private fun soundPage() = openPage(tr("Sound and touch")) { feel ->
         feel.add(switchRow(tr("Sound effects"), tr("Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out."), prefs.sound) { prefs.sound = it; Sfx.enabled = it }, 4)
         feel.add(switchRow(tr("Music"), tr("A quiet loop under the menus and a slightly busier one while you play."), prefs.music) { prefs.music = it; Music.enabled = it })
+        // The song for levels. Picking one plays it straight away, as a preview.
+        fun songs() = segmented(listOf("Classic", "Glass", "Silent Arrow"), prefs.musicTrack) { prefs.musicTrack = it; Music.track = it; Music.game(); refresh() }
+        feel.add(songs(), 8)
         val volFlap = flap(3, 18f).apply { setInstant("%3d".format(prefs.musicVolume)) }
         val volRow = row(); volRow.add(label(tr("Music volume")), 0, 0, WRAP_CONTENT, 1f); volRow.add(volFlap, 0, WRAP_CONTENT)
         feel.add(volRow, 12)
@@ -3746,9 +3809,9 @@ class MainActivity : Activity(), GameView.Listener {
      * played recorded it; without it (a replay from a board, a saved run) the camera does what a player has to do
      * and turns to each arrow that isn't in view. Drawn off screen on a clock of its own, on a thread of its own.
      */
-    private fun shareClip(s: LevelSpec, mv: List<LongArray>, full: Boolean, card: ClipCard, line: String, text: String, cams: List<FloatArray>? = null) {
-        if (clipBusy || mv.isEmpty()) return
-        if (!PuzzleCache.has(s)) { whenBuilt(s) { shareClip(s, mv, full, card, line, text, cams) }; return }
+    private fun makeClip(s: LevelSpec, mv: List<LongArray>, full: Boolean, card: ClipCard, line: String, text: String, cams: List<FloatArray>? = null) {
+        if (clipBusy) return
+        if (!PuzzleCache.has(s)) { whenBuilt(s) { makeClip(s, mv, full, card, line, text, cams) }; return }
         clipBusy = true
         pauseReplay?.invoke()
         showAdLoading("Your video is being made", "Your cube is taking its bow ✨\nHang tight, the clip is almost ready.")
@@ -3763,7 +3826,7 @@ class MainActivity : Activity(), GameView.Listener {
         }
         val gv = cube()
         val bg = th.bg; val panel = th.panel; val accent = th.accent; val ink = th.text; val muted = th.muted
-        val tapAt = ClipPlan.tapFrames(LongArray(mv.size) { mv[it][1] })
+        val tapAt = ClipPlan.tapFrames(LongArray(mv.size) { mv[it][1] }, clipSpeed)
         val play = ClipPlan.TOUR_FRAMES + tapAt.last() + ClipPlan.TAIL_FRAMES
         val frames = play + ClipPlan.CARD_FRAMES
         val painter = ClipCardPainter(card, th, 720, 1280)
@@ -3846,7 +3909,7 @@ class MainActivity : Activity(), GameView.Listener {
                         bmp.getPixels(px, 0, w, 0, 0, w, h)
                         clip.frame(px)
                     }
-                    clip.finish(out, sounds)
+                    clip.finish(out, if (clipSound) sounds else emptyList())
                 } finally { clip.release() }
                 out
             }.getOrNull()
@@ -3870,7 +3933,7 @@ class MainActivity : Activity(), GameView.Listener {
 
     private fun applyStyle(g: GameView) {
         g.theme = th; g.tintSides = prefs.tintSides; g.sideMarkers = prefs.sideMarkers
-        g.arrowColor = prefs.arrowColor; g.thickness = prefs.thickness; g.gridDots = prefs.gridDots; g.lite = prefs.liteEffects; g.carefulTaps = prefs.carefulTaps
+        g.boardStyle = prefs.design(0).style; g.burstTint = prefs.design(0).color; g.arrowStyle = prefs.design(1).style; g.popStyle = prefs.design(2).style; g.arrowColor = prefs.arrowColor; g.thickness = prefs.thickness; g.gridDots = prefs.gridDots; g.lite = prefs.liteEffects; g.carefulTaps = prefs.carefulTaps
         g.exitStyle = prefs.exitStyle; g.moustache = season() == Season.APRIL
     }
 

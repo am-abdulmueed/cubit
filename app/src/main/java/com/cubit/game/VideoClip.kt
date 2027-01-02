@@ -20,11 +20,11 @@ object ClipPlan {
     /** Shorts length: a longer solve is sped up to fit. */
     private const val MAX_PLAY_MS = 60_000L
     /** The frame each tap is played on, keeping the solver's own pace as the replay screen does. */
-    fun tapFrames(times: LongArray): IntArray {
+    fun tapFrames(times: LongArray, speed: Int = 1): IntArray {
         var t = 0L
         val at = LongArray(times.size) { i -> if (i > 0) t += (times[i] - times[i - 1]).coerceIn(250L, 1500L); t }
         val squeeze = if (t > MAX_PLAY_MS) MAX_PLAY_MS.toDouble() / t else 1.0
-        return IntArray(at.size) { LEAD_FRAMES + (at[it] * squeeze / FRAME_MS).toInt() }
+        return IntArray(at.size) { LEAD_FRAMES + (at[it] * squeeze / speed / FRAME_MS).toInt() }
     }
 }
 
